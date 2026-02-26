@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Soal Bahasa Indonesia</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #21253a;
+    --accent: #f5c542;
+    --accent2: #e07b54;
+    --text: #e8eaf0;
+    --muted: #8890a8;
+    --correct: #4ade80;
+    --wrong: #f87171;
+    --border: #2e3347;
+    --hint: #7c6cf0;
+    --hint-bg: rgba(124, 108, 240, 0.10);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+  header { text-align: center; margin-bottom: 48px; }
+  header .label {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 12px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px); line-height: 1.2;
+    background: linear-gradient(135deg, #f5c542, #e07b54);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  header p { color: var(--muted); margin-top: 12px; font-size: 15px; }
+  .progress-bar {
+    max-width: 700px; margin: 0 auto 40px;
+    background: var(--border); height: 6px; border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px; transition: width 0.4s ease;
+  }
+  .quiz-container {
+    max-width: 700px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 28px;
+  }
+  .question-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; transition: border-color 0.3s;
+  }
+  .question-card:hover { border-color: #3a3f5c; }
+  .question-header {
+    display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px;
+  }
+  .q-num {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #111; font-weight: 700; font-size: 13px;
+    min-width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .q-text { font-size: 16px; line-height: 1.6; font-weight: 500; padding-top: 6px; }
+  .q-text em { color: var(--accent); font-style: italic; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 16px; background: var(--card2);
+    border: 1.5px solid var(--border); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s; font-size: 15px; user-select: none;
+  }
+  .option:hover:not(.disabled) {
+    border-color: var(--accent); background: #272b3f; transform: translateX(4px);
+  }
+  .option .opt-letter {
+    min-width: 28px; height: 28px; border-radius: 8px;
+    background: var(--border); display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 13px; color: var(--muted); transition: all 0.2s;
+  }
+  .option.selected .opt-letter { background: var(--accent); color: #111; }
+  .option.correct { border-color: var(--correct); background: rgba(74,222,128,0.08); }
+  .option.correct .opt-letter { background: var(--correct); color: #111; }
+  .option.wrong { border-color: var(--wrong); background: rgba(248,113,113,0.08); }
+  .option.wrong .opt-letter { background: var(--wrong); color: #111; }
+  .option.disabled { cursor: default; pointer-events: none; }
+  .feedback {
+    margin-top: 14px; padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 500; display: none;
+    align-items: center; gap: 10px; animation: fadeIn 0.3s ease;
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct-fb {
+    background: rgba(74,222,128,0.12); color: var(--correct);
+    border: 1px solid rgba(74,222,128,0.3);
+  }
+  .feedback.wrong-fb {
+    background: rgba(248,113,113,0.12); color: var(--wrong);
+    border: 1px solid rgba(248,113,113,0.3);
+  }
+  .hint-row {
+    display: flex; justify-content: flex-end; margin-top: 16px;
+  }
+  .btn-hint {
+    background: transparent;
+    color: var(--hint);
+    border: 1.5px solid var(--hint);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 13px;
+    padding: 7px 16px; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-hint:hover {
+    background: var(--hint-bg);
+    box-shadow: 0 0 12px rgba(124,108,240,0.25);
+  }
+  .hint-box {
+    margin-top: 12px;
+    background: var(--hint-bg);
+    border: 1px solid rgba(124,108,240,0.35);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #c5bfff;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .hint-box.show { display: block; }
+  .hint-box .hint-title {
+    font-weight: 700; color: var(--hint);
+    font-size: 12px; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hint-box strong { color: #fff; }
+  .hint-box em { color: var(--accent); font-style: italic; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .actions {
+    max-width: 700px; margin: 40px auto 0; text-align: center;
+  }
+  .btn-check {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #111; border: none; font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 16px; padding: 16px 48px;
+    border-radius: 12px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .btn-check:hover {
+    transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,197,66,0.3);
+  }
+  .btn-reset {
+    background: transparent; color: var(--muted);
+    border: 1.5px solid var(--border); font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 15px; padding: 14px 40px;
+    border-radius: 12px; cursor: pointer; margin-left: 16px; transition: all 0.2s;
+  }
+  .btn-reset:hover { border-color: var(--muted); color: var(--text); }
+  .score-banner {
+    max-width: 700px; margin: 32px auto 0; background: var(--card);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 32px; text-align: center; display: none; animation: fadeIn 0.5s ease;
+  }
+  .score-banner.show { display: block; }
+  .score-banner .score-val {
+    font-family: 'Playfair Display', serif; font-size: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; line-height: 1;
+  }
+  .score-banner .score-label { font-size: 18px; color: var(--muted); margin-top: 8px; }
+  .score-banner .score-msg { margin-top: 16px; font-size: 16px; color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">Bahasa Indonesia</div>
+  <h1>Latihan Soal<br>Biografi, Cerpen & Kosakata</h1>
+  <p>Pilih jawaban yang paling tepat, lalu klik "Periksa Jawaban"</p>
+</header>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="quiz-container" id="quizContainer"></div>
+
+<div class="actions">
+  <button class="btn-check" onclick="checkAll()">Periksa Jawaban</button>
+  <button class="btn-reset" onclick="resetAll()">Ulangi</button>
+</div>
+
+<div class="score-banner" id="scoreBanner">
+  <div class="score-val" id="scoreVal"></div>
+  <div class="score-label">dari 30 soal benar</div>
+  <div class="score-msg" id="scoreMsg"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Biografi adalah teks yang berisi …",
+    opts: ["Kisah imajinatif tentang seorang tokoh","Kisah nyata kehidupan seseorang","Cerita khayalan berdasarkan fantasi","Kritik terhadap seseorang","Cerita acak tanpa kronologi"],
+    ans: 1,
+    hint: "Biografi berasal dari kata Yunani <em>bios</em> (hidup) dan <em>graphein</em> (menulis). Artinya, biografi adalah tulisan tentang kehidupan <strong>nyata</strong> seseorang — bukan rekayasa atau imajinasi. Berbeda dengan fiksi yang bebas berimajinasi, biografi harus berdasarkan fakta yang bisa diverifikasi."
+  },
+  {
+    q: "Tujuan penulisan biografi yaitu …",
+    opts: ["Menyampaikan alur cerita dramatis","Menjelaskan langkah-langkah membuat sesuatu","Memberikan informasi tentang kehidupan tokoh","Menyampaikan pendapat penulis","Menambah unsur hiburan"],
+    ans: 2,
+    hint: "Tujuan utama biografi adalah <strong>informatif</strong> — memberikan gambaran lengkap tentang perjalanan hidup seseorang. Bukan untuk mendramatisasi, bukan prosedur, dan bukan opini penulis. Pembaca ingin tahu siapa tokoh itu, bagaimana perjalanannya, dan apa yang ia capai."
+  },
+  {
+    q: "Gagasan utama paragraf adalah …",
+    opts: ["Contoh dalam paragraf","Hal-hal pendukung paragraf","Ide pokok yang menjadi inti pembahasan","Cerita tambahan paragraf","Pesan moral di akhir paragraf"],
+    ans: 2,
+    hint: "Gagasan utama = <strong>ide pokok</strong>. Ini adalah inti dari seluruh paragraf. Kalimat-kalimat lain bertugas menjelaskan, merinci, atau memberi contoh dari gagasan utama. Pesan moral, contoh, dan cerita tambahan hanyalah unsur pendukung, bukan inti."
+  },
+  {
+    q: "Sinonim dari kata <em>\"relevan\"</em> adalah …",
+    opts: ["Berhubungan","Berlebihan","Bertentangan","Berpisah","Tidak nyambung"],
+    ans: 0,
+    hint: "<em>Relevan</em> berarti memiliki keterkaitan atau hubungan erat dengan topik yang dibahas. Jadi sinonimnya adalah <strong>berhubungan</strong>. Kata ini sering dipakai saat menilai apakah suatu informasi berkaitan atau tidak dengan konteksnya."
+  },
+  {
+    q: "Antonim kata <em>\"objektif\"</em> adalah …",
+    opts: ["Netral","Adil","Subjektif","Seimbang","Jelas"],
+    ans: 2,
+    hint: "<em>Objektif</em> artinya berdasarkan fakta, tidak terpengaruh perasaan pribadi. Antonimnya adalah <strong>subjektif</strong> — yaitu penilaian yang dipengaruhi sudut pandang atau kepentingan pribadi. Netral dan adil justru merupakan sinonim dari objektif."
+  },
+  {
+    q: "Cerpen disebut fiksi karena …",
+    opts: ["Mengandung fakta","Ditulis oleh pakar","Berisi imajinasi penulis","Penuh data statistik","Mengikuti format ilmiah"],
+    ans: 2,
+    hint: "Fiksi artinya <strong>karangan atau rekaan</strong>. Cerpen tergolong fiksi karena ceritanya lahir dari imajinasi pengarang, bukan laporan kejadian nyata. Walau terinspirasi kenyataan, tokoh, konflik, dan alurnya adalah hasil kreasi pengarang."
+  },
+  {
+    q: "Tokoh utama dalam cerpen adalah tokoh yang …",
+    opts: ["Selalu jahat","Tidak terlibat konflik","Diceritakan paling dominan","Tidak ikut berperan","Selalu benar"],
+    ans: 2,
+    hint: "Tokoh utama bukan soal karakter baik/jahat, melainkan soal <strong>porsi kemunculan</strong>. Ia adalah tokoh yang paling sering hadir, paling banyak terlibat konflik, dan menjadi pusat jalannya cerita. Protagonis bisa berwatak jahat pun, yang penting ia paling dominan."
+  },
+  {
+    q: "Latar dalam cerpen menunjukkan …",
+    opts: ["Tempat, waktu, dan suasana","Tokoh dan amanat","Alur dan konflik","Tanggapan pembaca","Gaya bahasa"],
+    ans: 0,
+    hint: "Latar (setting) mencakup tiga hal: <strong>tempat</strong> (di mana cerita berlangsung), <strong>waktu</strong> (kapan peristiwa terjadi), dan <strong>suasana</strong> (nuansa emosional seperti tegang, sedih, atau ceria). Ketiganya memperkuat imajinasi dan keterlibatan pembaca."
+  },
+  {
+    q: "Kata kunci untuk menemukan ide pokok paragraf adalah …",
+    opts: ["Perbandingan","Kalimat yang paling panjang","Kalimat yang paling sering diulang","Kalimat yang memuat inti pembahasan","Kalimat pertama paragraf"],
+    ans: 3,
+    hint: "Kuncinya bukan panjang kalimat, melainkan <strong>isinya</strong>. Kalimat yang memuat inti pembahasan itulah ide pokok. Ide pokok bisa di awal (deduktif), akhir (induktif), atau keduanya (campuran). Kalimat panjang dan kalimat pertama belum tentu selalu menjadi ide pokok."
+  },
+  {
+    q: "Ciri bahasa biografi adalah …",
+    opts: ["Menggunakan bahasa fiksi","Menggunakan bahasa baku","Menggunakan bahasa hiperbola","Menggunakan bahasa dramatik","Menggunakan banyak majas"],
+    ans: 1,
+    hint: "Biografi adalah teks faktual, sehingga harus ditulis dengan <strong>bahasa baku</strong> — sesuai kaidah EYD/KBBI dan bersifat formal. Hiperbola, majas berlebihan, dan bahasa dramatik lebih cocok untuk puisi atau cerpen, bukan teks faktual seperti biografi."
+  },
+  {
+    q: "Tokoh dalam cerpen digambarkan melalui …",
+    opts: ["Grafik","Tabel","Tindakan dan dialog","Kutipan artikel","Lampiran"],
+    ans: 2,
+    hint: "Pengarang menghidupkan tokoh lewat dua cara utama: <strong>tindakan</strong> (apa yang dilakukan tokoh) dan <strong>dialog</strong> (apa yang diucapkan). Dari sini pembaca bisa menyimpulkan sifat, emosi, dan motivasi tokoh. Grafik dan tabel adalah alat ilmiah, tidak dipakai dalam cerpen."
+  },
+  {
+    q: "Struktur biografi yang memuat peristiwa penting dinamakan …",
+    opts: ["Identitas","Riwayat hidup","Prestasi","Orientasi","Reorientasi"],
+    ans: 1,
+    hint: "Struktur biografi: <strong>Orientasi</strong> (perkenalan tokoh) → <strong>Riwayat Hidup</strong> (peristiwa-peristiwa penting dalam perjalanan hidupnya) → <strong>Reorientasi</strong> (penutup/kesan). Bagian yang memuat peristiwa penting masuk ke bagian riwayat hidup, yang merupakan inti dan bagian terluas biografi."
+  },
+  {
+    q: "Cerpen biasanya memiliki jumlah kata …",
+    opts: ["Sangat panjang seperti novel","10.000–15.000 kata","Singkat, fokus pada satu konflik","Sangat padat data","Penuh riset ilmiah"],
+    ans: 2,
+    hint: "Nama 'cerpen' kependekan dari <strong>cerita pendek</strong>. Cirinya: panjangnya terbatas (umumnya 500–10.000 kata), fokus pada <strong>satu konflik utama</strong>, tokoh terbatas, dan bisa dibaca sekali duduk. Sangat berbeda dari novel yang bisa mencapai ratusan ribu kata."
+  },
+  {
+    q: "Kalimat berikut merupakan kalimat biografi, kecuali …",
+    opts: ["\"Ia lahir pada 5 Mei 1999 di Bandung.\"","\"Ayahnya bekerja sebagai pedagang.\"","\"Menurut saya, ia adalah orang yang sangat baik.\"","\"Ia berhasil meraih tiga penghargaan nasional.\"","\"Perjuangannya tidak mudah, tetapi ia tetap berusaha.\""],
+    ans: 2,
+    hint: "Biografi harus <strong>faktual dan objektif</strong>. Kalimat <em>'Menurut saya...'</em> mengandung opini/pendapat pribadi penulis — ini subjektif dan tidak layak masuk biografi. Kalimat biografi harus bisa diverifikasi kebenarannya, bukan sekadar penilaian personal."
+  },
+  {
+    q: "Tujuan penggunaan sinonim dalam paragraf adalah …",
+    opts: ["Menambah konflik","Menghindari pengulangan kata","Memperpanjang paragraf","Membuat paragraf lebih rumit","Memperbanyak ide pokok"],
+    ans: 1,
+    hint: "Sinonim digunakan untuk <strong>variasi kata</strong> agar tulisan tidak monoton karena kata yang sama terus diulang. Misalnya kata 'besar' bisa diganti 'raksasa' atau 'kolosal' sesuai konteks. Ini membuat teks lebih enak dibaca tanpa mengubah makna."
+  },
+  {
+    q: "Gagasan utama dapat ditemukan dengan cara …",
+    opts: ["Membaca sebagian paragraf saja","Mengabaikan kalimat pendukung","Menemukan inti pembahasan paragraf","Mencari kata yang paling sulit","Mencari kalimat terpanjang"],
+    ans: 2,
+    hint: "Cara tepat: baca <strong>seluruh paragraf</strong>, lalu tanya 'apa yang dibahas di sini?' Jawabannya itulah ide pokok. Kalimat pendukung justru membantu memahami ide pokok, bukan diabaikan. Panjang kalimat dan tingkat kesulitan kata tidak menentukan posisi ide pokok."
+  },
+  {
+    q: "Mengapa biografi harus faktual?",
+    opts: ["Karena ditulis untuk hiburan","Agar pembaca memahami tokoh secara nyata","Agar cerita lebih dramatis","Agar mirip cerita fiksi","Agar penuh dialog"],
+    ans: 1,
+    hint: "Biografi berfungsi sebagai <strong>sumber informasi yang dapat dipercaya</strong>. Jika tidak faktual, pembaca akan salah memahami tokoh. Tujuannya bukan hiburan semata, bukan dramatisasi — melainkan agar pembaca mendapat gambaran nyata dan akurat tentang kehidupan tokoh tersebut."
+  },
+  {
+    q: "Konflik dalam cerpen berfungsi untuk …",
+    opts: ["Menjelaskan tahap pembuatan sesuatu","Menambah data","Menggerakkan alur cerita","Menguraikan ide pokok","Menguraikan identitas tokoh"],
+    ans: 2,
+    hint: "Tanpa konflik, tidak ada cerita. Konflik adalah <strong>mesin penggerak alur</strong> — ia menciptakan ketegangan, memaksa tokoh bertindak, dan membawa cerita menuju klimaks lalu penyelesaian. Konflik bisa berupa konflik batin, antar tokoh, atau antara tokoh dan lingkungan."
+  },
+  {
+    q: "Sinonim kata <em>\"emosional\"</em> yang tepat adalah …",
+    opts: ["Tenang","Sensitif","Stabil","Datar","Kaku"],
+    ans: 1,
+    hint: "<em>Emosional</em> berarti mudah terbawa atau terpengaruh oleh perasaan. Sinonimnya adalah <strong>sensitif</strong> — artinya peka terhadap rangsangan emosi. Tenang, stabil, datar, dan kaku justru merupakan antonim dari emosional karena menggambarkan kondisi yang tidak terpengaruh perasaan."
+  },
+  {
+    q: "Antonim kata <em>\"dermawan\"</em> adalah …",
+    opts: ["Ramah","Pelit","Murah hati","Baik","Halus"],
+    ans: 1,
+    hint: "<em>Dermawan</em> artinya suka memberi dan murah hati. Antonimnya adalah <strong>pelit</strong> — enggan memberi atau kikir. Murah hati adalah sinonim dermawan. Ramah, baik, dan halus tidak berkaitan langsung dengan sifat memberi atau tidak memberi."
+  },
+  {
+    q: "Jika gagasan utama berada di akhir paragraf, pola paragraf tersebut adalah …",
+    opts: ["Induktif","Deduktif","Campuran","Analitis","Argumentatif"],
+    ans: 0,
+    hint: "Ada dua pola utama: <strong>Deduktif</strong> = ide pokok di awal, lalu penjelasan. <strong>Induktif</strong> = dimulai dari penjelasan atau contoh, lalu kesimpulan (ide pokok) di akhir. <strong>Campuran</strong> = ide pokok ada di awal DAN akhir sekaligus. Jika hanya di akhir → Induktif."
+  },
+  {
+    q: "Gaya bahasa yang paling sering digunakan dalam cerpen adalah …",
+    opts: ["Ilmiah","Persuasif","Naratif","Eksposisi","Informatif"],
+    ans: 2,
+    hint: "Cerpen adalah karya narasi — menceritakan rangkaian peristiwa yang dialami tokoh. Gaya <strong>naratif</strong> menghadirkan adegan, dialog, dan deskripsi suasana. Persuasif dipakai untuk memengaruhi pendapat, eksposisi untuk menjelaskan informasi, ilmiah untuk penelitian — ketiganya bukan ciri cerpen."
+  },
+  {
+    q: "Pada biografi, bagian yang memuat pencapaian tokoh disebut …",
+    opts: ["Evaluasi","Reorientasi","Peristiwa penting","Keunggulan tokoh","Riwayat hidup"],
+    ans: 3,
+    hint: "Dalam struktur biografi, ada bagian yang secara khusus menyoroti hal-hal istimewa tokoh, disebut <strong>keunggulan tokoh</strong>. Bagian ini memuat prestasi, penghargaan, dan pencapaian yang membedakannya dari orang lain. Riwayat hidup lebih luas cakupannya — mencakup semua peristiwa, bukan hanya pencapaian."
+  },
+  {
+    q: "Kalimat yang menunjukkan fakta adalah …",
+    opts: ["\"Menurut saya, ia adalah pelari terbaik.\"","\"Ia terlihat sangat bersemangat.\"","\"Ia berlatih setiap hari selama 2 jam.\"","\"Ia pasti akan menang.\"","\"Latihannya menurut saya cukup berat.\""],
+    ans: 2,
+    hint: "Fakta adalah pernyataan yang <strong>dapat dibuktikan kebenarannya</strong>. 'Berlatih setiap hari selama 2 jam' adalah data konkret yang bisa diukur dan diverifikasi. Kalimat lain mengandung kata 'menurut saya', 'terlihat', 'pasti' — ini tanda opini atau perkiraan subjektif, bukan fakta."
+  },
+  {
+    q: "Teks cerpen biasanya bertujuan …",
+    opts: ["Menginformasikan data","Mengajarkan langkah-langkah","Menghibur pembaca","Mengajak pembaca berdebat","Menyampaikan laporan"],
+    ans: 2,
+    hint: "Cerpen adalah karya sastra. Tujuan utamanya adalah <strong>menghibur</strong> — menyentuh emosi dan membawa pembaca masuk ke dunia cerita. Walau kadang mengandung pesan moral, fungsi hiburannya tetap yang paling utama. Menginformasikan data adalah fungsi berita atau laporan, bukan cerpen."
+  },
+  {
+    q: "Dalam cerpen, tokoh sampingan berfungsi …",
+    opts: ["Menggantikan tokoh utama","Menyajikan data","Mendukung peran tokoh utama","Menjadi alur utama","Menjadi penulis cerita"],
+    ans: 2,
+    hint: "Tokoh sampingan hadir untuk <strong>memperkuat peran tokoh utama</strong> — bisa sebagai lawan, sahabat, atau pemicu konflik. Mereka tidak menggantikan tokoh utama. Kehadiran mereka membuat cerita lebih hidup, realistis, dan alur lebih berkembang."
+  },
+  {
+    q: "Kata yang maknanya bertentangan dengan <em>\"optimis\"</em> adalah …",
+    opts: ["Yakin","Percaya","Berprasangka","Pesimis","Semangat"],
+    ans: 3,
+    hint: "<em>Optimis</em> = selalu berharap dan berpandangan positif tentang masa depan. Antonimnya adalah <strong>pesimis</strong> — selalu berpandangan negatif dan merasa sesuatu tidak akan berhasil. Yakin, percaya, dan semangat adalah kata-kata yang searah makna dengan optimis."
+  },
+  {
+    q: "Cerpen dikatakan memiliki alur campuran jika …",
+    opts: ["Alurnya maju","Alurnya mundur","Alurnya maju–mundur","Tanpa urutan","Hanya berisi dialog"],
+    ans: 2,
+    hint: "Ada tiga jenis alur: <strong>Maju</strong> (kronologis dari awal ke akhir), <strong>Mundur/Flashback</strong> (dari belakang ke depan), dan <strong>Campuran</strong> (maju tapi sesekali diselingi kilas balik ke masa lalu). Alur campuran paling sering dipakai dalam cerpen modern karena lebih dinamis."
+  },
+  {
+    q: "Mengapa sinonim digunakan dalam teks nonfiksi?",
+    opts: ["Agar teks terlihat panjang","Untuk memperhalus kalimat","Untuk mengganti kata serupa agar tidak monoton","Untuk memperbesar konflik","Untuk menambah alur"],
+    ans: 2,
+    hint: "Dalam teks nonfiksi (artikel, laporan, biografi), penggunaan kata yang sama berulang kali terasa monoton dan kurang profesional. Sinonim digunakan untuk <strong>variasi diksi</strong> tanpa mengubah makna, sehingga teks lebih enak dibaca dan terkesan lebih kaya. Konflik dan alur adalah unsur fiksi, tidak ada di teks nonfiksi."
+  },
+  {
+    q: "Informasi biografi yang tidak penting yaitu …",
+    opts: ["Tanggal lahir tokoh","Prestasi tokoh","Tempat tinggal tokoh","Warna baju favorit tokoh","Riwayat pendidikan"],
+    ans: 3,
+    hint: "Biografi memuat informasi yang <strong>relevan dan bermakna</strong> untuk memahami perjalanan hidup seseorang: tanggal lahir, pendidikan, pekerjaan, prestasi, dll. <em>Warna baju favorit</em> adalah informasi trivial (sepele) yang tidak berkontribusi pada pemahaman tentang tokoh — tidak relevan untuk biografi."
+  },
+];
+
+const letters = ['A','B','C','D','E'];
+const selected = new Array(questions.length).fill(null);
+let checked = false;
+
+function build() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${i}`;
+
+    const header = `<div class="question-header">
+      <div class="q-num">${i+1}</div>
+      <div class="q-text">${q.q}</div>
+    </div>`;
+
+    const opts = q.opts.map((o, j) => `
+      <div class="option" id="opt-${i}-${j}" onclick="selectOpt(${i},${j})">
+        <div class="opt-letter">${letters[j]}</div>
+        <span>${o}</span>
+      </div>`).join('');
+
+    const hintSection = `
+      <div class="hint-row">
+        <button class="btn-hint" onclick="toggleHint(${i})" id="hintBtn-${i}">
+          <span>💡</span> Tampilkan Jawaban
+        </button>
+      </div>
+      <div class="hint-box" id="hintBox-${i}">
+        <div class="hint-title">💡 Penjelasan</div>
+        ${q.hint}
+      </div>`;
+
+    card.innerHTML = header + `<div class="options">${opts}</div>
+      <div class="feedback" id="fb-${i}"></div>
+      ${hintSection}`;
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+function toggleHint(i) {
+  const box = document.getElementById(`hintBox-${i}`);
+  const btn = document.getElementById(`hintBtn-${i}`);
+  const isOpen = box.classList.contains('show');
+  box.classList.toggle('show');
+  btn.innerHTML = isOpen
+    ? '<span>💡</span> Tampilkan Jawaban'
+    : '<span>🙈</span> Sembunyikan';
+}
+
+function selectOpt(qi, oi) {
+  if (checked) return;
+  if (selected[qi] !== null) {
+    document.getElementById(`opt-${qi}-${selected[qi]}`).classList.remove('selected');
+  }
+  selected[qi] = oi;
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = selected.filter(x => x !== null).length;
+  document.getElementById('progressFill').style.width = (answered / questions.length * 100) + '%';
+}
+
+function checkAll() {
+  checked = true;
+  let score = 0;
+  questions.forEach((q, i) => {
+    const s = selected[i];
+    const fb = document.getElementById(`fb-${i}`);
+    for (let j = 0; j < q.opts.length; j++) {
+      const el = document.getElementById(`opt-${i}-${j}`);
+      el.classList.add('disabled');
+      el.classList.remove('selected');
+    }
+    document.getElementById(`opt-${i}-${q.ans}`).classList.add('correct');
+    if (s === null) {
+      fb.className = 'feedback wrong-fb show';
+      fb.innerHTML = '⚠️ Belum dijawab. Jawaban benar: <strong>' + letters[q.ans] + '</strong>';
+    } else if (s === q.ans) {
+      score++;
+      fb.className = 'feedback correct-fb show';
+      fb.innerHTML = '✅ Benar!';
+    } else {
+      document.getElementById(`opt-${i}-${s}`).classList.add('wrong');
+      fb.className = 'feedback wrong-fb show';
+      fb.innerHTML = '❌ Salah. Jawaban benar: <strong>' + letters[q.ans] + '</strong>';
+    }
+  });
+  document.getElementById('scoreVal').textContent = score;
+  const msg = score === 30 ? '🏆 Sempurna! Luar biasa!' :
+              score >= 24 ? '🎉 Bagus sekali! Terus semangat belajar!' :
+              score >= 18 ? '👍 Cukup baik! Masih ada ruang untuk berkembang.' :
+              score >= 12 ? '📚 Perlu lebih banyak belajar ya!' :
+              '💪 Jangan menyerah, ulangi lagi dan pasti bisa!';
+  document.getElementById('scoreMsg').textContent = msg;
+  const banner = document.getElementById('scoreBanner');
+  banner.classList.add('show');
+  banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetAll() {
+  checked = false;
+  selected.fill(null);
+  document.getElementById('scoreBanner').classList.remove('show');
+  build();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+build();
+</script>
+</body>
+</html>
